@@ -1,32 +1,63 @@
-"use client";
-
-import { use } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PanditCard } from "@/components/PanditCard";
-import { useCatalog } from "@/context/CatalogContext";
-import { usePandits } from "@/context/PanditsContext";
+import {
+  getPublicPandits,
+  getPublicPooja,
+} from "@/lib/public-data";
+import { getSeoDescription } from "@/lib/seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export default function PoojaDetailPage({ params }: Props) {
-  const { slug } = use(params);
-  const { getBySlug, ready } = useCatalog();
-  const { getForPooja, pandits, ready: panditsReady } = usePandits();
-  const found = ready ? getBySlug(slug) : undefined;
-  const pooja = ready ? (found?.published ? found : null) : undefined;
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const pooja = await getPublicPooja(slug);
 
-  if (!ready || !panditsReady || pooja === undefined) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-24 text-ink-soft">Loading…</div>
-    );
-  }
   if (!pooja) notFound();
 
-  const matched = getForPooja(pooja.name);
+  const description = getSeoDescription(
+    pooja.description ||
+      `${pooja.name} ritual details and booking with experienced pandits.`
+  );
+  const canonical = `/poojas/${pooja.slug}`;
+  const title = `${pooja.name} Vidhi & Booking`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      images: [pooja.image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [pooja.image],
+    },
+  };
+}
+
+export default async function PoojaDetailPage({ params }: Props) {
+  const { slug } = await params;
+  const pooja = await getPublicPooja(slug);
+
+  if (!pooja) notFound();
+
+  const pandits = await getPublicPandits();
+  const matched = pandits.filter((pandit) =>
+    pandit.specialties.some(
+      (specialty) => specialty.toLowerCase() === pooja.name.toLowerCase()
+    )
+  );
   const list = matched.length
     ? matched
-    : pandits.filter((p) => p.available);
+    : pandits.filter((pandit) => pandit.available);
 
   return (
     <div>

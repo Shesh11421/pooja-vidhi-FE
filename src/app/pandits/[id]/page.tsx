@@ -1,22 +1,47 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { use } from "react";
 import { notFound } from "next/navigation";
-import { usePandits } from "@/context/PanditsContext";
+import { getPublicPandit } from "@/lib/public-data";
+import { getSeoDescription } from "@/lib/seo";
 
 type Props = { params: Promise<{ id: string }> };
 
-export default function PanditDetailPage({ params }: Props) {
-  const { id } = use(params);
-  const { getById, ready } = usePandits();
-  const pandit = getById(id);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const pandit = await getPublicPandit(id);
 
-  if (!ready) {
-    return (
-      <div className="mx-auto max-w-6xl px-4 py-24 text-ink-soft">Loading…</div>
-    );
-  }
+  if (!pandit) notFound();
+
+  const description = getSeoDescription(
+    pandit.bio ||
+      `${pandit.name} is a pandit in ${pandit.city}, specializing in ${pandit.specialties.join(", ")}.`
+  );
+  const canonical = `/pandits/${pandit.id}`;
+
+  return {
+    title: `${pandit.name} — Pandit in ${pandit.city}`,
+    description,
+    alternates: { canonical },
+    robots: { index: true, follow: true },
+    openGraph: {
+      title: `${pandit.name} — Pandit in ${pandit.city}`,
+      description,
+      url: canonical,
+      images: [pandit.image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${pandit.name} — Pandit in ${pandit.city}`,
+      description,
+      images: [pandit.image],
+    },
+  };
+}
+
+export default async function PanditDetailPage({ params }: Props) {
+  const { id } = await params;
+  const pandit = await getPublicPandit(id);
+
   if (!pandit) notFound();
 
   return (

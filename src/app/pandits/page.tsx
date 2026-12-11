@@ -1,10 +1,22 @@
-"use client";
-
+import type { Metadata } from "next";
 import { PanditCard } from "@/components/PanditCard";
-import { usePandits } from "@/context/PanditsContext";
+import { getPublicPandits } from "@/lib/public-data";
 
-export default function PanditsPage() {
-  const { pandits, ready, error } = usePandits();
+export const metadata: Metadata = {
+  title: "Find a Pandit",
+  description:
+    "Browse experienced pandits by city and specialty, and find the right priest for your ceremony.",
+  alternates: {
+    canonical: "/pandits",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default async function PanditsPage() {
+  const pandits = await getPublicPandits();
   const list = pandits.filter((p) => p.available);
 
   return (
@@ -18,17 +30,11 @@ export default function PanditsPage() {
           specialty on each profile.
         </p>
       </header>
-      {!ready ? (
-        <p className="mt-12 text-ink-soft">Loading…</p>
-      ) : error ? (
-        <p className="mt-12 text-cinnabar">{error}</p>
-      ) : (
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {list.map((pandit) => (
-            <PanditCard key={pandit.id} pandit={pandit} />
-          ))}
-        </div>
-      )}
+      <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((pandit) => (
+          <PanditCard key={pandit.id} pandit={pandit} />
+        ))}
+      </div>
     </div>
   );
 }

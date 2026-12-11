@@ -1,7 +1,27 @@
+import type { Metadata } from "next";
 import { HomeHeroActions } from "@/components/HomeHeroActions";
 import { HomePanditCta } from "@/components/HomePanditCta";
 import { PopularPoojas } from "@/components/PopularPoojas";
 import { FeaturedPandits } from "@/components/FeaturedPandits";
+
+export const metadata: Metadata = {
+  title: "Book Poojas & Trusted Pandits",
+  description:
+    "Choose a Hindu pooja, find an experienced pandit, and book a ceremony at your home or temple.",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+  openGraph: {
+    title: "Book Poojas & Trusted Pandits",
+    description:
+      "Choose a Hindu pooja, find an experienced pandit, and book a ceremony at your home or temple.",
+    url: "/",
+  },
+};
 
 export default function HomePage() {
   return (

@@ -1,11 +1,22 @@
-"use client";
-
-import Link from "next/link";
+import type { Metadata } from "next";
 import { PoojaCard } from "@/components/PoojaCard";
-import { useCatalog } from "@/context/CatalogContext";
+import { getPublicPoojas } from "@/lib/public-data";
 
-export default function PoojasPage() {
-  const { publishedPoojas, ready } = useCatalog();
+export const metadata: Metadata = {
+  title: "Hindu Pooja Services",
+  description:
+    "Explore Hindu pooja services, learn about each ritual, and find pandits for your ceremony.",
+  alternates: {
+    canonical: "/poojas",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
+};
+
+export default async function PoojasPage() {
+  const publishedPoojas = await getPublicPoojas();
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
@@ -18,13 +29,11 @@ export default function PoojasPage() {
         </p>
       </header>
       <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {!ready
-          ? null
-          : publishedPoojas.map((pooja) => (
-              <PoojaCard key={pooja.id} pooja={pooja} />
-            ))}
+        {publishedPoojas.map((pooja) => (
+          <PoojaCard key={pooja.id} pooja={pooja} />
+        ))}
       </div>
-      {ready && publishedPoojas.length === 0 && (
+      {publishedPoojas.length === 0 && (
         <p className="mt-8 text-ink-soft">No published poojas yet.</p>
       )}
     </div>

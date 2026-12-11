@@ -5,6 +5,7 @@ import { CatalogProvider } from "@/context/CatalogContext";
 import { PanditsProvider } from "@/context/PanditsContext";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -21,11 +22,30 @@ const body = Figtree({
 
 export const metadata: Metadata = {
   title: {
-    default: "Pooja Vidhi — Book trusted Pandits",
-    template: "%s · Pooja Vidhi",
+    default: "Pooja Vidhi | Book Poojas & Trusted Pandits",
+    template: "%s | Pooja Vidhi",
   },
   description:
-    "Discover poojas and book verified pandits near you.",
+    "Explore Hindu pooja services and find experienced pandits for ceremonies at home or temple.",
+  metadataBase: new URL(SITE_URL),
+  robots: {
+    index: false,
+    follow: true,
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    siteName: "Pooja Vidhi",
+    title: "Pooja Vidhi | Book Poojas & Trusted Pandits",
+    description:
+      "Explore Hindu pooja services and find experienced pandits for ceremonies at home or temple.",
+  },
+  twitter: {
+    card: "summary",
+    title: "Pooja Vidhi | Book Poojas & Trusted Pandits",
+    description:
+      "Explore Hindu pooja services and find experienced pandits for ceremonies at home or temple.",
+  },
 };
 
 export default function RootLayout({
