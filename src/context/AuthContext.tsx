@@ -102,19 +102,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const establishSession = useCallback((result: AuthResponse) => {
+    setAuthToken(result.token);
+    setUser(result.user);
+    return result.user;
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     try {
       const result = await apiRequest<AuthResponse>("/auth/login", {
         method: "POST",
         body: JSON.stringify({ email: email.trim(), password }),
       });
-      setAuthToken(result.token);
-      setUser(result.user);
-      return { user: result.user };
+      return { user: establishSession(result) };
     } catch (error) {
       return { error: errorMessage(error) };
     }
-  }, []);
+  }, [establishSession]);
 
   const register = useCallback(async (input: RegisterInput) => {
     try {
@@ -145,13 +149,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         method: "POST",
         body: JSON.stringify({ token }),
       });
-      setAuthToken(result.token);
-      setUser(result.user);
-      return { user: result.user };
+      return { user: establishSession(result) };
     } catch (error) {
       return { error: errorMessage(error) };
     }
-  }, []);
+  }, [establishSession]);
 
   const sendPasswordReset = useCallback(async (email: string) => {
     try {

@@ -59,10 +59,7 @@ function ConfirmEmailContent() {
 
   useEffect(() => {
     if (state !== "success" || !role) return;
-    const timeout = window.setTimeout(() => {
-      router.replace(ROLE_HOME[role]);
-    }, 1400);
-    return () => window.clearTimeout(timeout);
+    router.replace(ROLE_HOME[role]);
   }, [role, router, state]);
 
   return (
@@ -112,7 +109,7 @@ function ConfirmEmailContent() {
             ? "Please wait while we confirm your account."
             : state === "success"
               ? redirectedFromBackend
-                ? "Your email has been verified. You can now sign in."
+                ? "Your email is verified, but the verification response did not include a sign-in session."
                 : "Your account is ready. Taking you to your account now…"
               : message}
         </p>
