@@ -1,20 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { roleLabel } from "@/lib/auth";
 
 function RegisterForm() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const { register } = useAuth();
   const [role, setRole] = useState<"user" | "pandit">(
     searchParams.get("role") === "pandit" ? "pandit" : "user"
   );
-  const [registeredEmail, setRegisteredEmail] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
-  const [successDetails, setSuccessDetails] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -39,61 +37,10 @@ function RegisterForm() {
       return;
     }
 
-    setRegisteredEmail(email);
-    setSuccessMessage(result.message || "Check Your Email");
-    setSuccessDetails(
-      result.details ||
-        `We've sent a verification link to "${email}". Please check your inbox and click the link to verify your account.`
-    );
-  }
-
-  if (registeredEmail) {
-    return (
-      <div className="mx-auto flex min-h-[70vh] max-w-lg flex-col justify-center px-4 py-16 sm:px-6">
-        <section
-          aria-labelledby="check-email-title"
-          className="border border-line bg-surface px-6 py-10 text-center shadow-sm sm:px-10"
-        >
-          <div
-            aria-hidden="true"
-            className="mx-auto flex size-16 items-center justify-center rounded-full bg-marigold/15 text-cinnabar"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              className="size-8"
-              stroke="currentColor"
-              strokeWidth="1.7"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3.75 6.75h16.5v10.5H3.75zM4.5 7.5 12 13l7.5-5.5"
-              />
-            </svg>
-          </div>
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.2em] text-cinnabar">
-            One last step
-          </p>
-          <h1
-            id="check-email-title"
-            className="mt-2 font-display text-3xl font-semibold text-ink"
-          >
-            {successMessage}
-          </h1>
-          <p className="mt-4 break-words text-sm leading-6 text-ink-soft">
-            {successDetails}
-          </p>
-          <button
-            type="button"
-            onClick={() => setRegisteredEmail("")}
-            className="mt-8 text-sm font-semibold text-cinnabar hover:underline"
-          >
-            Use a different email
-          </button>
-        </section>
-      </div>
-    );
+    const params = new URLSearchParams({ email });
+    if (result.message) params.set("message", result.message);
+    if (result.details) params.set("details", result.details);
+    router.push(`/verify-email?${params.toString()}`);
   }
 
   return (
