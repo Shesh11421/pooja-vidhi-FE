@@ -17,8 +17,19 @@ function ConfirmEmailContent() {
   const [role, setRole] = useState<Role | null>(null);
   const startedToken = useRef<string | null>(null);
   const token = searchParams.get("token");
+  const emailVerification = searchParams.get("emailVerification");
+  const redirectedFromBackend = emailVerification === "success";
 
   useEffect(() => {
+    if (emailVerification === "success") {
+      setState("success");
+      return;
+    }
+    if (emailVerification === "invalid") {
+      setMessage("This verification link is invalid or has expired.");
+      setState("error");
+      return;
+    }
     if (!token) {
       setMessage("This verification link is missing its token.");
       setState("error");
@@ -44,7 +55,7 @@ function ConfirmEmailContent() {
     return () => {
       active = false;
     };
-  }, [token, verifyEmail]);
+  }, [emailVerification, token, verifyEmail]);
 
   useEffect(() => {
     if (state !== "success" || !role) return;
@@ -100,9 +111,22 @@ function ConfirmEmailContent() {
           {state === "loading"
             ? "Please wait while we confirm your account."
             : state === "success"
-              ? "Your account is ready. Taking you to your account now…"
+              ? redirectedFromBackend
+                ? "Your email has been verified. You can now sign in."
+                : "Your account is ready. Taking you to your account now…"
               : message}
         </p>
+
+        {state === "success" && redirectedFromBackend && (
+          <div className="mt-7">
+            <Link
+              href="/login"
+              className="bg-cinnabar px-5 py-3 text-sm font-semibold text-white hover:bg-cinnabar-deep"
+            >
+              Go to login
+            </Link>
+          </div>
+        )}
 
         {state === "error" && (
           <div className="mt-7 flex flex-col items-center gap-3">
