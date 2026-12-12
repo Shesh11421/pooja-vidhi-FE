@@ -31,6 +31,11 @@ type AuthResponse = {
   user: AuthUser;
 };
 
+type RegisterResponse = {
+  message?: string;
+  details?: string;
+};
+
 type AuthContextValue = {
   user: AuthUser | null;
   ready: boolean;
@@ -38,7 +43,12 @@ type AuthContextValue = {
     email: string,
     password: string
   ) => Promise<{ error?: string; user?: AuthUser }>;
-  register: (input: RegisterInput) => Promise<{ error?: string }>;
+  register: (
+    input: RegisterInput
+  ) => Promise<{ error?: string; message?: string; details?: string }>;
+  verifyEmail: (
+    token: string
+  ) => Promise<{ error?: string; user?: AuthUser }>;
   sendPasswordReset: (email: string) => Promise<{ error?: string }>;
   changePassword: (
     currentPassword: string,
@@ -108,7 +118,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const register = useCallback(async (input: RegisterInput) => {
     try {
-      const result = await apiRequest<AuthResponse>("/auth/register", {
+      const result = await apiRequest<RegisterResponse>("/auth/register", {
         method: "POST",
         body: JSON.stringify({
           ...input,
@@ -118,9 +128,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           city: input.city?.trim() ?? "",
         }),
       });
+      return {
+        message:
+          typeof result?.message === "string" ? result.message : undefined,
+        details:
+          typeof result?.details === "string" ? result.details : undefined,
+      };
+    } catch (error) {
+      return { error: errorMessage(error) };
+    }
+  }, []);
+
+  const verifyEmail = useCallback(async (token: string) => {
+    try {
+      const result = await apiRequest<AuthResponse>("/auth/verify-email", {
+        method: "POST",
+        body: JSON.stringify({ token }),
+      });
       setAuthToken(result.token);
       setUser(result.user);
-      return {};
+      return { user: result.user };
     } catch (error) {
       return { error: errorMessage(error) };
     }
@@ -192,6 +219,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ready,
       login,
       register,
+      verifyEmail,
       sendPasswordReset,
       changePassword,
       logout,
@@ -203,6 +231,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       ready,
       login,
       register,
+      verifyEmail,
       sendPasswordReset,
       changePassword,
       logout,
