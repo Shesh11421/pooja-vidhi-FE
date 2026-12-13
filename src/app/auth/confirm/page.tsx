@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { ROLE_HOME, type Role } from "@/lib/auth";
+import type { Role } from "@/lib/auth";
 
 type VerificationState = "loading" | "success" | "error";
 
@@ -59,7 +59,7 @@ function ConfirmEmailContent() {
 
   useEffect(() => {
     if (state !== "success" || !role) return;
-    router.replace(ROLE_HOME[role]);
+    router.replace("/");
   }, [role, router, state]);
 
   return (
