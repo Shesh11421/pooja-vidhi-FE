@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { roleLabel } from "@/lib/auth";
+import PasswordInput from "@/components/PasswordInput";
 
 function RegisterForm() {
   const router = useRouter();
@@ -114,18 +115,12 @@ function RegisterForm() {
             />
           </div>
         )}
-        <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-ink/50">
-            Password
-          </label>
-          <input
-            name="password"
-            type="password"
-            required
-            minLength={8}
-            className="mt-1.5 w-full border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-cinnabar"
-          />
-        </div>
+        <PasswordInput
+          name="password"
+          label="Password"
+          autoComplete="new-password"
+          minLength={8}
+        />
         {error && <p className="text-sm font-medium text-cinnabar">{error}</p>}
         <button
           type="submit"

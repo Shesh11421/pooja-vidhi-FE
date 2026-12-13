@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_HOME } from "@/lib/auth";
+import PasswordInput from "@/components/PasswordInput";
 
 function LoginForm() {
   const router = useRouter();
@@ -74,12 +75,9 @@ function LoginForm() {
               Forgot password?
             </Link>
           </div>
-          <input
+          <PasswordInput
             name="password"
-            type="password"
-            required
             autoComplete="current-password"
-            className="mt-1.5 w-full border border-line bg-surface px-3 py-2.5 text-sm outline-none focus:border-cinnabar"
           />
         </div>
         {error && <p className="text-sm font-medium text-cinnabar">{error}</p>}

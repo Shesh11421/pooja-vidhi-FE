@@ -50,6 +50,10 @@ type AuthContextValue = {
     token: string
   ) => Promise<{ error?: string; user?: AuthUser }>;
   sendPasswordReset: (email: string) => Promise<{ error?: string }>;
+  resetPassword: (
+    token: string,
+    newPassword: string
+  ) => Promise<{ error?: string }>;
   changePassword: (
     currentPassword: string,
     newPassword: string
@@ -167,6 +171,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const resetPassword = useCallback(
+    async (token: string, newPassword: string) => {
+      try {
+        await apiRequest("/auth/reset-password", {
+          method: "POST",
+          body: JSON.stringify({ token, newPassword }),
+        });
+        return {};
+      } catch (error) {
+        return { error: errorMessage(error) };
+      }
+    },
+    []
+  );
+
   const changePassword = useCallback(
     async (currentPassword: string, newPassword: string) => {
       try {
@@ -223,6 +242,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register,
       verifyEmail,
       sendPasswordReset,
+      resetPassword,
       changePassword,
       logout,
       is,
@@ -235,6 +255,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       register,
       verifyEmail,
       sendPasswordReset,
+      resetPassword,
       changePassword,
       logout,
       is,
